@@ -286,7 +286,7 @@ function vPedido(){
   '<aside class="tk'+(S.sheet?' open':'')+'"><div class="row" style="justify-content:space-between"><b style="font-size:20px;flex:none">Comanda · '+esc(o.label)+'</b>'+(S.sheet?'<button class="btn sm" style="flex:none" data-a="sheet">Cerrar</button>':'')+'</div>'+
   (o.lines.length?'<ul>'+lines+'</ul>':'<p class="empty">Toca un producto para añadirlo.</p>')+
   '<div class="total"><span>Total</span><span>'+eur(tot(o))+'</span></div>'+
-  '<div class="acts"><button class="btn main" data-a="pay"'+(o.lines.length?'':' disabled')+'>Cobrar '+eur(tot(o))+'</button><button class="btn sea" style="grid-column:1/-1;min-height:54px" data-a="cmd"'+(o.lines.length?'':' disabled')+'>🖨 Imprimir comanda'+(pending(o)&&pending(o)<items(o)?' ('+pending(o)+(pending(o)>1?' nuevos)':' nuevo)'):'')+'</button><button class="btn sm" data-a="pre"'+(o.lines.length?'':' disabled')+'>Ver ticket</button><button class="btn sm" data-a="move"'+(o.lines.length&&o.table?'':' disabled')+'>Cambiar mesa</button></div></aside>'+
+  '<div class="acts"><button class="btn main" data-a="pay"'+(o.lines.length?'':' disabled')+'>Cobrar '+eur(tot(o))+'</button><button class="btn sea" style="grid-column:1/-1;min-height:56px;font-size:19px" data-a="preP"'+(o.lines.length?'':' disabled')+'>🖨 Imprimir comprobante</button><button class="btn sm" data-a="cmd"'+(o.lines.length?'':' disabled')+'>Imprimir comanda'+(pending(o)&&pending(o)<items(o)?' ('+pending(o)+(pending(o)>1?' nuevos)':' nuevo)'):'')+'</button><button class="btn sm" data-a="pre"'+(o.lines.length?'':' disabled')+'>Ver ticket</button><button class="btn sm" data-a="move"'+(o.lines.length&&o.table?'':' disabled')+'>Cambiar mesa</button></div></aside>'+
   '<button class="tkbar" data-a="sheet"><span>Ver comanda ('+items(o)+')</span><span>'+eur(tot(o))+'</span></button></div>';
 }
 
@@ -565,6 +565,7 @@ Object.assign(A,{
  cmd(){const o=curOrder();if(!o||!o.lines.length)return;let ls=o.lines.map(l=>[l,Math.max(0,l.q-Math.min(l.pq||0,l.q))]).filter(x=>x[1]>0),again=false;
   const go=()=>{printJob(comandaText(o,ls,again),o.shop,true);for(const l of o.lines)l.pq=l.q;saveOrder(o);render()};
   if(!ls.length){ask('Esta comanda ya está impresa. ¿Imprimirla otra vez entera?','Imprimir',()=>{ls=o.lines.map(l=>[l,l.q]);again=true;go()});return}go()},
+ preP(){const o=orderOf(S.cur);if(!o||!o.lines.length)return;printJob(ticketText({ts:Date.now(),table:o.label,by:o.by,lines:o.lines,total:r2(tot(o))},S.cfg.shops.find(x=>x.id===o.shop)||shop(),true),o.shop,false)},
  printT(){printJob(LAST,LASTSH||S.shop,false)},
  prTest(){printJob(comandaText({label:'Prueba de impresora',by:''},[[{name:'Tarrina mediana',fl:['Fresa','Limón'],note:'sin nata'},1]]),S.shop,true)},
  cuMode(e){CU.mode=e.dataset.m;render()},
