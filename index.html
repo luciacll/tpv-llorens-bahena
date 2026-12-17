@@ -296,7 +296,7 @@ function vPedido(){
   '<aside class="tk'+(S.sheet?' open':'')+'"><div class="row" style="justify-content:space-between"><b style="font-size:20px;flex:none">Comanda · '+esc(o.label)+'</b>'+(S.sheet?'<button class="btn sm" style="flex:none" data-a="sheet">Cerrar</button>':'')+'</div>'+
   (o.lines.length?'<ul>'+lines+'</ul>':'<p class="empty">Toca un producto para añadirlo.</p>')+
   '<div class="total"><span>Total</span><span>'+eur(tot(o))+'</span></div>'+
-  '<div class="acts">'+(S.role==='camarero'?'':'<button class="btn main" data-a="pay"'+(o.lines.length?'':' disabled')+'>Cobrar '+eur(tot(o))+'</button>')+'<button class="btn sea" style="grid-column:1/-1;min-height:56px;font-size:19px" data-a="preP"'+(o.lines.length?'':' disabled')+'>🖨 Imprimir comprobante</button><button class="btn sm" data-a="cmd"'+(o.lines.length?'':' disabled')+'>Imprimir comanda'+(pending(o)&&pending(o)<items(o)?' ('+pending(o)+(pending(o)>1?' nuevos)':' nuevo)'):'')+'</button><button class="btn sm" data-a="pre"'+(o.lines.length?'':' disabled')+'>Ver ticket</button><button class="btn sm" data-a="move"'+(o.lines.length&&o.table?'':' disabled')+'>Cambiar mesa</button></div></aside>'+
+  '<div class="acts">'+(S.role==='camarero'?'':'<button class="btn main" data-a="pay"'+(o.lines.length?'':' disabled')+'>Total '+eur(tot(o))+'</button>')+'<button class="btn sea" style="grid-column:1/-1;min-height:56px;font-size:19px" data-a="preP"'+(o.lines.length?'':' disabled')+'>🖨 Imprimir comprobante</button><button class="btn sm" data-a="pre"'+(o.lines.length?'':' disabled')+'>Ver ticket</button><button class="btn sm" data-a="move"'+(o.lines.length&&o.table?'':' disabled')+'>Cambiar mesa</button></div></aside>'+
   '<button class="tkbar" data-a="sheet"><span>Ver comanda ('+items(o)+')</span><span>'+eur(tot(o))+'</span></button></div>';
 }
 
@@ -454,14 +454,14 @@ function wrap(t){const out=[];let c='';for(const w of String(t).split(/\s+/)){if
 function ticketText(t,sh,pre){
  const dt=new Date(t.ts),iva=t.iva!=null?t.iva:S.cfg.iva,base=t.total/(1+iva/100);
  const L=[ctr(sh.name.toUpperCase().slice(0,W))];if(sh.addr)wrap(sh.addr).forEach(x=>L.push(ctr(x)));if(sh.nif)L.push(ctr('NIF: '+sh.nif));L.push(hr);
- L.push(pre?ctr('*** PRECUENTA ***'):padL('Ticket nº '+pad(t.n).padStart(4,'0'),pad(dt.getDate())+'/'+pad(dt.getMonth()+1)+'/'+dt.getFullYear()+' '+pad(dt.getHours())+':'+pad(dt.getMinutes())));
+ L.push(pre?ctr('*** COMPROBANTE ***'):padL('Ticket nº '+pad(t.n).padStart(4,'0'),pad(dt.getDate())+'/'+pad(dt.getMonth()+1)+'/'+dt.getFullYear()+' '+pad(dt.getHours())+':'+pad(dt.getMinutes())));
  L.push('Mesa: '+t.table+(t.by?'  · '+t.by:''));L.push(hr);
  for(const l of t.lines){L.push(padL(l.q+' x '+l.name,fmt(l.p*l.q)));if(l.fl&&l.fl.length)L.push('   '+l.fl.join(', ').slice(0,W-3));if(l.note)L.push('   ('+l.note.slice(0,W-5)+')')}
  L.push(hr,padL('TOTAL',eur(t.total)),padL('Base imponible',fmt(base)),padL('IVA '+iva+'%',fmt(t.total-base)));
  if(!pre){L.push(t.pay==='tj'?padL('Pagado con tarjeta',fmt(t.total)):padL('Efectivo',fmt(t.given||t.total)));if(t.pay!=='tj'&&t.given>t.total)L.push(padL('Cambio',fmt(t.given-t.total)))}
  if(t.void)L.push(ctr('*** ANULADO ***'));L.push('',ctr('¡Gracias por su visita!'));return L.join('\n')}
 function showTicket(t,sh,opts={}){LAST=ticketText(t,sh,opts.pre);LASTSH=sh.id;
- modal('<h3>'+(opts.done?'Cobrado':opts.pre?'Precuenta':'Ticket nº '+t.n)+'</h3>'+(opts.done&&t.pay!=='tj'&&t.given>t.total?'<div class="change">Cambio: '+eur(t.given-t.total)+'</div>':'')+'<pre class="ticket">'+esc(LAST)+'</pre><div class="row"><button class="btn" data-a="printT">Imprimir</button><button class="btn" data-a="copyT">Copiar</button>'+(opts.voidKey&&!t.void?'<button class="btn" data-a="voidT" data-k="'+esc(opts.voidKey)+'" data-id="'+esc(t.id)+'">Anular</button>':'')+'<button class="btn sea" data-a="mclose">Listo</button></div>')}
+ modal('<h3>'+(opts.done?'Cobrado':opts.pre?'Comprobante':'Ticket nº '+t.n)+'</h3>'+(opts.done&&t.pay!=='tj'&&t.given>t.total?'<div class="change">Cambio: '+eur(t.given-t.total)+'</div>':'')+'<pre class="ticket">'+esc(LAST)+'</pre><div class="row"><button class="btn" data-a="printT">Imprimir</button><button class="btn" data-a="copyT">Copiar</button>'+(opts.voidKey&&!t.void?'<button class="btn" data-a="voidT" data-k="'+esc(opts.voidKey)+'" data-id="'+esc(t.id)+'">Anular</button>':'')+'<button class="btn sea" data-a="mclose">Listo</button></div>')}
 let LAST='';
 
 /* ---------- modales de pedido ---------- */
