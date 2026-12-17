@@ -99,6 +99,16 @@ h2 small{font-weight:700;color:var(--mute);font-size:15px;margin-left:6px}
 .seg button{min-height:64px;border-radius:16px;border:3px solid var(--line);font-weight:800;font-size:20px}
 .seg button.on{border-color:var(--sea);background:color-mix(in srgb,var(--sea) 12%,var(--card))}
 .big{font-size:44px;font-weight:800;text-align:center;line-height:1.1;margin:4px 0 12px}
+.m.wide{width:min(860px,100%)}
+.payg{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:760px){.payg{grid-template-columns:1.1fr 1fr}}
+.pv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font-size:20px;font-weight:800}
+.pv output{font-size:30px;text-align:right;padding:6px 12px;border-radius:12px;background:var(--bg);border:2px solid var(--line);font-variant-numeric:tabular-nums}
+.pv output.in{border-color:var(--sea)}.pv output.ok{color:var(--ok)}.pv output.bad{color:var(--fresa)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kp button{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:26px;font-weight:800}
+.kp button:active,.money button:active{transform:scale(.96)}
+.money{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.money button{min-height:50px;border-radius:12px;border:2px solid var(--line);font-weight:800;font-size:18px;background:var(--card)}
+.money .co{border-radius:999px;background:#f3e3b0;border-color:#d8bf6a;color:#5a4500}.money .b5{background:#e4e4e4}.money .b10{background:#f6cdc5}.money .b20{background:#c9dcf3}.money .b50{background:#f8d9b3}.money .b100{background:#cfe9cf}
+.chk{display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px}.chk input{width:26px;height:26px}
 .change{font-size:24px;font-weight:800;text-align:center;margin:12px 0;color:var(--ok)}
 pre.ticket{font:14px/1.35 ui-monospace,Menlo,Consolas,monospace;background:#fff;color:#111;border:1px dashed #bbb;padding:14px;margin:0 auto 12px;width:max-content;max-width:100%;overflow-x:auto;white-space:pre}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -286,7 +296,7 @@ function vPedido(){
   '<aside class="tk'+(S.sheet?' open':'')+'"><div class="row" style="justify-content:space-between"><b style="font-size:20px;flex:none">Comanda · '+esc(o.label)+'</b>'+(S.sheet?'<button class="btn sm" style="flex:none" data-a="sheet">Cerrar</button>':'')+'</div>'+
   (o.lines.length?'<ul>'+lines+'</ul>':'<p class="empty">Toca un producto para añadirlo.</p>')+
   '<div class="total"><span>Total</span><span>'+eur(tot(o))+'</span></div>'+
-  '<div class="acts"><button class="btn main" data-a="pay"'+(o.lines.length?'':' disabled')+'>Cobrar '+eur(tot(o))+'</button><button class="btn sea" style="grid-column:1/-1;min-height:56px;font-size:19px" data-a="preP"'+(o.lines.length?'':' disabled')+'>🖨 Imprimir comprobante</button><button class="btn sm" data-a="cmd"'+(o.lines.length?'':' disabled')+'>Imprimir comanda'+(pending(o)&&pending(o)<items(o)?' ('+pending(o)+(pending(o)>1?' nuevos)':' nuevo)'):'')+'</button><button class="btn sm" data-a="pre"'+(o.lines.length?'':' disabled')+'>Ver ticket</button><button class="btn sm" data-a="move"'+(o.lines.length&&o.table?'':' disabled')+'>Cambiar mesa</button></div></aside>'+
+  '<div class="acts">'+(S.role==='camarero'?'':'<button class="btn main" data-a="pay"'+(o.lines.length?'':' disabled')+'>Cobrar '+eur(tot(o))+'</button>')+'<button class="btn sea" style="grid-column:1/-1;min-height:56px;font-size:19px" data-a="preP"'+(o.lines.length?'':' disabled')+'>🖨 Imprimir comprobante</button><button class="btn sm" data-a="cmd"'+(o.lines.length?'':' disabled')+'>Imprimir comanda'+(pending(o)&&pending(o)<items(o)?' ('+pending(o)+(pending(o)>1?' nuevos)':' nuevo)'):'')+'</button><button class="btn sm" data-a="pre"'+(o.lines.length?'':' disabled')+'>Ver ticket</button><button class="btn sm" data-a="move"'+(o.lines.length&&o.table?'':' disabled')+'>Cambiar mesa</button></div></aside>'+
   '<button class="tkbar" data-a="sheet"><span>Ver comanda ('+items(o)+')</span><span>'+eur(tot(o))+'</span></button></div>';
 }
 
@@ -462,10 +472,16 @@ function flavModal(){const p=prod(FL.pid);if(!p)return modal('');const z=FL.z!=n
  (FL.fl.length?'<p><b>Elegidos:</b> '+esc(FL.fl.join(', '))+' <button data-a="flUndo" style="color:var(--sea);font-weight:800;text-decoration:underline">quitar último</button></p>':'')+
  '<div class="row" style="margin-top:14px"><button class="btn" data-a="mclose">Cancelar</button><button class="btn main" data-a="flOk"'+(FL.fl.length?'':' disabled')+'>Añadir</button></div>')}
 let PAY=null;
-function payModal(){const o=orderOf(S.cur);if(!o)return modal('');const t=tot(o);
- modal('<h3>Cobrar · '+esc(o.label)+'</h3><div class="big">'+eur(t)+'</div><div class="seg"><button data-a="pm" data-m="ef" class="'+(PAY.m==='ef'?'on':'')+'">Efectivo</button><button data-a="pm" data-m="tj" class="'+(PAY.m==='tj'?'on':'')+'">Tarjeta</button></div>'+
- (PAY.m==='ef'?'<label class="f" for="given">Entrega el cliente</label><input id="given" inputmode="decimal" placeholder="'+fmt(t)+'" value="'+esc(PAY.g)+'"><div class="row" style="margin-top:8px">'+[[t,'Justo'],[5],[10],[20],[50]].filter(x=>x[0]>=t).slice(0,5).map(x=>'<button class="btn sm" data-a="gq" data-v="'+x[0]+'">'+(x[1]||x[0]+' €')+'</button>').join('')+'</div><div class="change" id="chg">'+chg(t)+'</div>':'<p class="muted" style="text-align:center">Cobra '+eur(t)+' en el datáfono y confirma.</p>')+
- '<div class="row"><button class="btn" data-a="mclose">Volver</button><button class="btn main" data-a="payOk">Confirmar cobro</button></div>')}
+function payModal(){const o=orderOf(S.cur);if(!o)return modal('');const t=tot(o),ef=PAY.m==='ef';
+ modal('<h3>Cobrar · '+esc(o.label)+'</h3><div class="payg"><div><div class="pv"><span>Total</span><output>'+eur(t)+'</output>'+(ef?'<span>Entregado</span><output class="in" id="given">'+(PAY.g?esc(PAY.g)+' €':'0,00 €')+'</output><span>Cambio</span><output id="chg">0,00 €</output>':'')+'</div>'+
+ '<div class="seg" style="margin:14px 0"><button data-a="pm" data-m="ef" class="'+(ef?'on':'')+'">Efectivo</button><button data-a="pm" data-m="tj" class="'+(ef?'':'on')+'">Tarjeta</button></div>'+
+ (ef?'':'<p class="muted" style="text-align:center;font-size:18px">Cobra '+eur(t)+' en el datáfono y confirma.</p>')+
+ '<label class="chk"><input type="checkbox" id="payPr"'+(LS.get('payPr',true)?' checked':'')+'> Imprimir ticket</label></div>'+
+ (ef?'<div><div class="kp">'+['7','8','9','4','5','6','1','2','3','0',',','C'].map(k=>'<button data-a="kp" data-k="'+k+'">'+k+'</button>').join('')+'</div><p class="muted" style="margin:12px 0 6px;font-weight:700">Toca los billetes y monedas que te da:</p><div class="money">'+[[0.1],[0.2],[0.5],[1],[2],[5,'b5'],[10,'b10'],[20,'b20'],[50,'b50'],[100,'b100']].map(([v,c])=>'<button class="'+(c||'co')+'" data-a="gadd" data-v="'+v+'">'+(v<1?(v*100)+' c':v+' €')+'</button>').join('')+'<button data-a="gq" data-v="'+t+'" style="grid-column:span 2">Justo</button></div></div>':'')+
+ '</div><div class="row" style="margin-top:16px"><button class="btn" data-a="mclose">Volver</button><button class="btn main" data-a="payOk">Aceptar cobro</button></div>');
+ $('#modal .m').classList.add('wide');payUpd()}
+function payUpd(){const o=orderOf(S.cur);if(!o||PAY.m!=='ef')return;const t=tot(o),g=num(String(PAY.g).replace(/\./g,'')),gi=$('#given'),c=$('#chg');if(!gi)return;gi.textContent=(PAY.g||'0,00')+' €';
+ if(!g){c.textContent='0,00 €';c.className=''}else if(g>=t){c.textContent=eur(g-t);c.className='ok'}else{c.textContent='Faltan '+eur(t-g);c.className='bad'}}
 function chg(t){const g=num(PAY.g);return g>t?'Cambio: '+eur(g-t):g&&g<t?'<span style="color:var(--fresa)">Faltan '+eur(t-g)+'</span>':'&nbsp;'}
 
 /* ---------- acciones ---------- */
@@ -495,11 +511,13 @@ const A={
  pre(){const o=orderOf(S.cur);if(!o)return;showTicket({ts:Date.now(),table:o.label,by:o.by,lines:o.lines,total:r2(tot(o))},shop(),{pre:1})},
  pay(){PAY={m:'ef',g:''};payModal()},
  pm(e){PAY.m=e.dataset.m;payModal()},
- gq(e){PAY.g=fmt(+e.dataset.v);$('#given').value=PAY.g;$('#chg').innerHTML=chg(tot(orderOf(S.cur)))},
- payOk(){const o=orderOf(S.cur);if(!o||!o.lines.length)return;const total=r2(tot(o));const g=PAY.m==='ef'?Math.max(total,num(PAY.g)):0;
+ gq(e){PAY.g=fmt(+e.dataset.v);payUpd()},
+ gadd(e){PAY.g=fmt(num(PAY.g.replace(/\./g,''))+ +e.dataset.v);PAY.typed=false;payUpd()},
+ kp(e){const k=e.dataset.k;let g=PAY.typed?PAY.g:'';if(k==='C'){PAY.g='';PAY.typed=false;return payUpd()}if(k===','){if(g.includes(','))return;g=(g||'0')+','}else{if(/,\d\d$/.test(g))return;g=g==='0'?k:g+k}if(g.replace(',','').length>7)return;PAY.g=g;PAY.typed=true;payUpd()},
+ payOk(){const o=orderOf(S.cur);if(!o||!o.lines.length)return;const total=r2(tot(o));const g=PAY.m==='ef'?Math.max(total,num(String(PAY.g).replace(/\./g,''))):0;if(PAY.m==='ef'&&PAY.g&&num(String(PAY.g).replace(/\./g,''))<total-0.004){toast('Falta dinero por entregar',2000);return}const prT=$('#payPr')&&$('#payPr').checked;LS.set('payPr',!!prT);
   const sh=S.cfg.shops.find(s=>s.id===o.shop)||shop(),day=today(),key=dayKey(sh.id,day),n=dayTickets(key).length+1;
   const t={id:uid(),n,ts:Date.now(),table:o.label,by:o.by||S.by||'',lines:o.lines.map(l=>({c:l.c,name:l.name,p:l.p,q:l.q,fl:l.fl||[],note:l.note||''})),total,pay:PAY.m,given:r2(g),iva:S.cfg.iva};
-  patchDay(key,{t:{[t.id]:t}},sh.id,day);delOrder(o.id);S.draft=null;S.cur=null;S.view='mesas';S.sheet=false;render();showTicket(t,sh,{done:1})},
+  patchDay(key,{t:{[t.id]:t}},sh.id,day);delOrder(o.id);S.draft=null;S.cur=null;S.view='mesas';S.sheet=false;render();showTicket(t,sh,{done:1});if(prT)printJob(ticketText(t,sh),sh.id,false)},
  move(){const o=orderOf(S.cur);if(!o)return;const sh=shop();modal('<h3>Mover '+esc(o.label)+' a…</h3><p class="muted" style="margin-top:-6px">Si eliges una mesa ocupada, se juntan las dos cuentas.</p>'+sh.zones.map(z=>'<h2 style="font-size:17px">'+esc(z.name)+'</h2><div class="grid">'+tablesOf({zones:[z]}).filter(t=>t.id!==o.table).map(t=>{const b=S.open[sh.id+'_'+t.id];return '<button class="t'+(b?' busy':'')+'" style="min-height:64px" data-a="moveTo" data-t="'+esc(t.id)+'"><b style="font-size:22px">'+t.n+'</b><small>'+(b?'juntar':'libre')+'</small></button>'}).join('')+'</div>').join('')+'<div class="row" style="margin-top:14px"><button class="btn" data-a="mclose">Cancelar</button></div>')},
  moveTo(e){const o=curOrder(),sh=shop(),t=tablesOf(sh).find(x=>x.id===e.dataset.t);if(!o||!t)return;const id=sh.id+'_'+t.id,ex=S.open[id];
   const n=ex?clone(ex):{id,shop:sh.id,table:t.id,label:t.label,lines:[],t0:o.t0,by:o.by};
@@ -560,7 +578,7 @@ document.addEventListener('change',ev=>{const t=ev.target;
  if(f==='p')v=r2(num(v));else if(kind==='sz'&&f==='n')v=String(v).trim().slice(0,30)||'Tamaño';else if(f==='s'||f==='n')v=Math.max(0,Math.min(f==='s'?6:99,parseInt(v)||0));else if(f==='iva')v=Math.max(0,Math.min(30,num(v)));else if(typeof v==='string')v=v.trim().slice(0,60);
  if(f==='n'&&kind==='zone'&&v<o.n){const sh=shop();if(shopOpen().some(x=>x.table&&x.table.startsWith(o.id+'-')&&parseInt(x.table.split('-').pop())>v)){toast('Hay mesas abiertas con número mayor',2500);t.value=o.n;return}}
  o[f]=v;saveCfg();if(kind==='sz'){render();return}if(f!=='name')render()});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#modal').innerHTML&&!LOGIN)modal('');if(ev.key==='Enter'&&ev.target.id==='newFlav')A.addFlav();if(ev.key==='Enter'&&ev.target.id==='noteIn')A.noteOk()});
+document.addEventListener('keydown',ev=>{if(PAY&&PAY.m==='ef'&&$('#given')&&!ev.target.matches('input:not([type=checkbox]),textarea')){const k=ev.key,m={Backspace:'B',Delete:'C','.':',',',':','};const kk=/^[0-9]$/.test(k)?k:m[k];if(kk==='B'){PAY.g=PAY.typed?String(PAY.g).slice(0,-1):'';PAY.typed=!!PAY.g;payUpd();ev.preventDefault();return}if(kk){A.kp({dataset:{k:kk}});ev.preventDefault();return}if(k==='Enter'){A.payOk();ev.preventDefault();return}}if(ev.key==='Escape'&&$('#modal').innerHTML&&!LOGIN)modal('');if(ev.key==='Enter'&&ev.target.id==='newFlav')A.addFlav();if(ev.key==='Enter'&&ev.target.id==='noteIn')A.noteOk()});
 Object.assign(A,{
  cmd(){const o=curOrder();if(!o||!o.lines.length)return;let ls=o.lines.map(l=>[l,Math.max(0,l.q-Math.min(l.pq||0,l.q))]).filter(x=>x[1]>0),again=false;
   const go=()=>{printJob(comandaText(o,ls,again),o.shop,true);for(const l of o.lines)l.pq=l.q;saveOrder(o);render()};
